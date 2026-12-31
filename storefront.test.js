@@ -84,3 +84,42 @@ test('a saved item breaks a tie but cannot override a budget', () => {
   const rows = [candidate({ id: 'a' }), candidate({ id: 'b' }), candidate({ id: 'c', price: 290000 })];
   assert.deepEqual(rank(rows, [base], policy, ['b', 'c']).map(h => h.product.id), ['b', 'a']);
 });
+
+test('keeps numeric IDs stable in ties and recognizes mixed representations', () => {
+  const ids = rows => rows.map(h => h.product.id);
+  const products = [candidate({ id: 102 }), candidate({ id: 101 })];
+  assert.deepEqual(ids(rank(products, [base], policy)), ['101', '102']);
+  assert.deepEqual(ids(rank(products, [{ ...base, id: '101' }], policy)), ['102']);
+  assert.deepEqual(ids(rank(products, [base], policy, [102])), ['102', '101']);
+  assert.equal(rank([null, candidate({ id: '  ' })], [base], policy).length, 0);
+});
+
+test('normalizes delimited notes and never awards a match for missing values', () => {
+  assert.deepEqual(matches(candidate({ notes: 'ámbar, Rosa;Ambar' }))[0].shared, ['ambar','rosa']);
+  const missing = { ...base, family: 'n/a' };
+  for (const notes of [null, 3, ['Cedar'], { invalid: true }]) {
+    assert.deepEqual(rank([candidate({ notes, family: 'N/A' })], [missing], policy), []);
+  }
+  assert.deepEqual(matches(candidate({ notes: ['Cedar'] }))[0].shared, []);
+});
+
+test('accepts compact size and final punctuation, rejects packs and ranges', async () => {
+  for (const q of ['Ámbar Norte100ml', 'Ámbar Norte 100 ml.', 'Ámbar Norte 100ml']) {
+    assert.deepEqual(search.parse(q), { name: 'Ámbar Norte', ml: 100 });
+  }
+  for (const q of ['Alba 2x 50 ml', 'Alba 2x50 ml', 'Alba 50 - 100 ml', 'Alba 3×50 ml',
+    'Alba 50-100 ml', 'Lago 0075ml', 'Alba 2 x 50 ml']) assert.equal(search.parse(q), null);
+  assert.equal(await search.suggest('Alba100ml', () => ({hasProducts:false})), null);
+});
+
+test('1,736 combinations respect both budgets, including the free shipping boundary', () => {
+  for (const price of [169000,219000,235000,240000,249999,250000,250001,260000]) {
+    for (const ref of [190000,229999,249999,250000,250001,255000,275000]) {
+      for (let fee = 0; fee <= 30000; fee += 1000) {
+        const results = rank([candidate({price})], [{...base, price:ref}], {...policy, fee});
+        const net = n => n + (n < policy.freeAt ? fee : 0);
+        assert.equal(results.length === 1, price <= ref && net(price) <= net(ref));
+      }
+    }
+  }
+});

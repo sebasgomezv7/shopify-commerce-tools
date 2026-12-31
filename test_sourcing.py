@@ -49,6 +49,28 @@ class SourcingTests(unittest.TestCase):
             with self.subTest(text=text), self.assertRaises(ValueError):
                 run_case(text)
 
+    def test_supplier_capitalization_and_spaces(self):
+        row = run_case('X,250000,Studio A,150000,match,match,sealed\n'
+                       'X,250000,studio   a,151000,match,match,sealed\n'
+                       'X,250000,Studio B,180000,match,match,sealed')[0]
+        self.assertEqual(row['gap_cop'], 30000)
+
+    def test_one_peso_loss_and_break_even_are_distinct(self):
+        tiny = run_case('X,250000,A,250001,match,match,sealed', 0)[0]
+        self.assertEqual((tiny['status'], tiny['promo_pct'], tiny['profit_cop']),
+                         ('loss', '0.0', -1))
+        zero = run_case('X,250000,A,250000,match,match,sealed', 0)[0]
+        self.assertEqual((zero['status'], zero['profit_cop']), ('matched', 0))
+
+    def test_800_discount_scenarios(self):
+        for price in [99, 105, 999, 199990, 250000, 301999, 499999, 999999999999]:
+            cost = price * 78 // 100
+            for rate in range(100):
+                row = run_case(f'X,{price},A,{cost},match,match,sealed', rate)[0]
+                sale = (price * (100 - rate) + 50) // 100
+                self.assertEqual(row['sale_cop'], sale)
+                self.assertEqual(row['status'] == 'loss', sale < cost)
+
     def test_invalid_discount(self):
         for value in [-1, 100, 1.5]:
             with self.subTest(value=value), self.assertRaises(ValueError):

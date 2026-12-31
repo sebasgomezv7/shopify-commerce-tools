@@ -7,3 +7,9 @@ node_modules/
 private/
 *.csv
 !quotes.csv
+*.zip
+*.bundle
+*.pem
+*.key
+*.xlsx
+*.log

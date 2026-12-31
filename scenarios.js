@@ -6,21 +6,60 @@ const Scenarios = {
       "sale_cop": 260000,
       "status": "matched",
       "supplier": "Studio B",
-      "promo_pct": "40.8"
+      "promo_pct": "40.8",
+      "profit_cop": 106000,
+      "gap_cop": 14000,
+      "rejected": [
+        {
+          "supplier": "Studio C",
+          "check": [
+            "volume"
+          ]
+        }
+      ],
+      "cost_cop": 154000
     },
     {
       "sku": "CEDRO-075",
       "sale_cop": 240000,
       "status": "review",
       "supplier": null,
-      "promo_pct": null
+      "promo_pct": null,
+      "profit_cop": null,
+      "gap_cop": null,
+      "rejected": [
+        {
+          "supplier": "Studio A",
+          "check": [
+            "edition"
+          ]
+        },
+        {
+          "supplier": "Studio B",
+          "check": [
+            "packaging"
+          ]
+        }
+      ],
+      "cost_cop": null
     },
     {
       "sku": "LAGO-050",
       "sale_cop": 210000,
       "status": "matched",
       "supplier": "Studio A",
-      "promo_pct": "7.6"
+      "promo_pct": "7.6",
+      "profit_cop": 16000,
+      "gap_cop": null,
+      "rejected": [
+        {
+          "supplier": "Studio C",
+          "check": [
+            "packaging"
+          ]
+        }
+      ],
+      "cost_cop": 194000
     }
   ],
   "10": [
@@ -29,21 +68,60 @@ const Scenarios = {
       "sale_cop": 234000,
       "status": "matched",
       "supplier": "Studio B",
-      "promo_pct": "34.2"
+      "promo_pct": "34.2",
+      "profit_cop": 80000,
+      "gap_cop": 14000,
+      "rejected": [
+        {
+          "supplier": "Studio C",
+          "check": [
+            "volume"
+          ]
+        }
+      ],
+      "cost_cop": 154000
     },
     {
       "sku": "CEDRO-075",
       "sale_cop": 216000,
       "status": "review",
       "supplier": null,
-      "promo_pct": null
+      "promo_pct": null,
+      "profit_cop": null,
+      "gap_cop": null,
+      "rejected": [
+        {
+          "supplier": "Studio A",
+          "check": [
+            "edition"
+          ]
+        },
+        {
+          "supplier": "Studio B",
+          "check": [
+            "packaging"
+          ]
+        }
+      ],
+      "cost_cop": null
     },
     {
       "sku": "LAGO-050",
       "sale_cop": 189000,
       "status": "loss",
       "supplier": "Studio A",
-      "promo_pct": "-2.6"
+      "promo_pct": "-2.6",
+      "profit_cop": -5000,
+      "gap_cop": null,
+      "rejected": [
+        {
+          "supplier": "Studio C",
+          "check": [
+            "packaging"
+          ]
+        }
+      ],
+      "cost_cop": 194000
     }
   ],
   "20": [
@@ -52,21 +130,60 @@ const Scenarios = {
       "sale_cop": 208000,
       "status": "matched",
       "supplier": "Studio B",
-      "promo_pct": "26.0"
+      "promo_pct": "26.0",
+      "profit_cop": 54000,
+      "gap_cop": 14000,
+      "rejected": [
+        {
+          "supplier": "Studio C",
+          "check": [
+            "volume"
+          ]
+        }
+      ],
+      "cost_cop": 154000
     },
     {
       "sku": "CEDRO-075",
       "sale_cop": 192000,
       "status": "review",
       "supplier": null,
-      "promo_pct": null
+      "promo_pct": null,
+      "profit_cop": null,
+      "gap_cop": null,
+      "rejected": [
+        {
+          "supplier": "Studio A",
+          "check": [
+            "edition"
+          ]
+        },
+        {
+          "supplier": "Studio B",
+          "check": [
+            "packaging"
+          ]
+        }
+      ],
+      "cost_cop": null
     },
     {
       "sku": "LAGO-050",
       "sale_cop": 168000,
       "status": "loss",
       "supplier": "Studio A",
-      "promo_pct": "-15.5"
+      "promo_pct": "-15.5",
+      "profit_cop": -26000,
+      "gap_cop": null,
+      "rejected": [
+        {
+          "supplier": "Studio C",
+          "check": [
+            "packaging"
+          ]
+        }
+      ],
+      "cost_cop": 194000
     }
   ]
 };

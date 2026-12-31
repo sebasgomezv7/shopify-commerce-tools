@@ -9,12 +9,15 @@ const VolumeSearch = (() => {
   function parse(raw) {
     if (typeof raw !== 'string' || raw.length > 160) return null;
     const query = raw.normalize('NFC').trim().replace(/\s+/g, ' ');
-    const match = query.match(/^(.{2,75}?)\s+([1-9]\d{1,2})\s*ml$/iu);
+    // Split a compact suffix only after a letter, never inside a number.
+    const match = query.match(/^(.{2,75}?)\s+([1-9]\d{1,2})\s*ml\.?$/iu)
+      || query.match(/^(.{1,74}\p{L})([1-9]\d{1,2})\s*ml\.?$/iu);
     if (!match || !sizes.has(Number(match[2]))) return null;
     const name = match[1].trim();
     // Avoid splitting kits, tester listings, codes, and multi-volume queries.
     if (!/^[\p{L}\p{N} ’'.&-]+$/u.test(name) || !/\p{L}/u.test(name)) return null;
     if (/(?:\d+\s*ml\b|\b(?:set|kit|tester|original(?:es)?|x)\b|1\.1|\d{6})/iu.test(name)) return null;
+    if (/(?:\b\d+\s*[x×]|\d+\s*[-–])$/iu.test(name)) return null;
     return { name, ml: Number(match[2]) };
   }
 

@@ -46,7 +46,8 @@ def load_quotes(stream):
 
 def margin(price, cost):
     percent = Decimal(price - cost) * 100 / price
-    return str(percent.quantize(Decimal('0.1'), rounding=ROUND_HALF_UP))
+    rounded = percent.quantize(Decimal('0.1'), rounding=ROUND_HALF_UP)
+    return str(rounded if rounded else abs(rounded))
 
 
 def report(groups, discount=10):
@@ -61,8 +62,12 @@ def report(groups, discount=10):
             if failed:
                 reasons.append({'supplier': q['supplier'], 'check': failed})
                 continue
-            vendor = q['supplier']
-            valid[vendor] = min(q['cost_cop'], valid.get(vendor, q['cost_cop']))
+            # Quote sources in this example use case-insensitive supplier names.
+            # A production feed should supply an immutable supplier ID.
+            vendor = ' '.join(q['supplier'].split())
+            key = vendor.casefold()
+            entry = (q['cost_cop'], vendor)
+            valid[key] = min(entry, valid.get(key, entry))
 
         base = quotes[0]['retail_cop']
         sale = int((Decimal(base) * (100 - discount) / 100).quantize(
@@ -73,11 +78,11 @@ def report(groups, discount=10):
         if not valid:
             rows.append(dict(record, status='review', supplier=None))
             continue
-        offers = sorted(valid.items(), key=lambda pair: (pair[1], pair[0]))
-        vendor, cost = offers[0]
-        gap = offers[1][1] - cost if len(offers) > 1 else None
+        offers = sorted(valid.values())
+        cost, vendor = offers[0]
+        gap = offers[1][0] - cost if len(offers) > 1 else None
         rows.append(dict(record, status='loss' if cost > sale else 'matched',
-                         supplier=vendor, cost_cop=cost, gap_cop=gap,
+                         supplier=vendor, cost_cop=cost, gap_cop=gap, profit_cop=sale - cost,
                          gross_pct=margin(base, cost), promo_pct=margin(sale, cost)))
     return rows
 

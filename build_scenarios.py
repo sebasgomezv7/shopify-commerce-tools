@@ -11,7 +11,13 @@ ROOT = Path(__file__).resolve().parent
 def build():
     with (ROOT / 'quotes.csv').open(encoding='utf-8-sig', newline='') as source:
         groups = load_quotes(source)
-    keys = ('sku', 'sale_cop', 'status', 'supplier', 'promo_pct')
+    # Publishing the example output is intentional. Stop on unfamiliar identifiers.
+    samples = {'ALBA-100', 'CEDRO-075', 'LAGO-050'}
+    vendors = {'Studio A', 'Studio B', 'Studio C'}
+    if set(groups) != samples or any(q['supplier'] not in vendors
+                                     for quotes in groups.values() for q in quotes):
+        raise ValueError('Only synthetic sample records may be used for the public demo')
+    keys = ('sku', 'sale_cop', 'status', 'supplier', 'promo_pct', 'profit_cop', 'gap_cop', 'rejected', 'cost_cop')
     scenarios = {
         rate: [{key: row.get(key) for key in keys} for row in report(groups, rate)]
         for rate in (0, 10, 20)

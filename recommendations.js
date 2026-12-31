@@ -5,9 +5,22 @@ const CartMatches = (() => {
   function fold(text) {
     return String(text ?? '').normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase();
   }
+  function identifier(raw) {
+    if (typeof raw === 'string') return raw.trim();
+    if (Number.isSafeInteger(raw) && raw > 0) return String(raw);
+    return '';
+  }
+  function normalize(item) {
+    if (!item || typeof item !== 'object') return {};
+    const notes = typeof item.notes === 'string' ? item.notes.split(/[,;|]/) : item.notes;
+    const family = typeof item.family === 'string' ? item.family : '';
+    return { ...item, id: identifier(item.id),
+      family: missing.has(fold(family)) ? '' : family,
+      notes: Array.isArray(notes) ? notes.filter(n => typeof n === 'string') : [] };
+  }
+  const missing = new Set(['', 'n/a', 'na', 'unknown', 'sin datos', 'no disponible', 'sin definir']);
   function noteSet(notes) {
     const values = (notes || []).map(fold);
-    const missing = new Set(['', 'n/a', 'sin datos', 'no disponible', 'sin definir']);
     return new Set(values.filter(value => !missing.has(value)));
   }
   const validPrice = n => Number.isSafeInteger(n) && n > 0;
@@ -43,11 +56,13 @@ const CartMatches = (() => {
   }
 
   function rank(products, cart, policy, favorites = []) {
+    cart = cart.map(normalize);
     const basket = new Set(cart.map(item => item.id));
     const refs = cart.filter(item => item.id && validPrice(item.price));
-    const saved = new Set(favorites);
+    const saved = new Set(favorites.map(identifier));
     const best = new Map();
-    for (const product of products) {
+    for (const raw of products) {
+      const product = normalize(raw);
       if (!product.id || basket.has(product.id) || product.available !== true ||
           product.kind !== 'retail' || !validPrice(product.price)) continue;
       for (const ref of refs) {
