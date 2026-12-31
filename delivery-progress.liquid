@@ -5,15 +5,17 @@
   currency: cart.currency.iso_code, offer_currency: 'COP'.
   Re-render the section after cart mutations. Checkout is authoritative.
 {% endcomment %}
-{%- if currency != blank and currency == offer_currency and threshold > 0 and subtotal >= 0 -%}
-  {%- assign remaining = threshold | minus: subtotal -%}
-  {%- assign progress = subtotal | at_most: threshold -%}
+{%- assign goal = threshold | plus: 0 -%}
+{%- assign amount = subtotal | plus: 0 -%}
+{%- if currency != blank and currency == offer_currency and subtotal != blank and amount == subtotal and goal > 0 and amount >= 0 -%}
+  {%- assign remaining = goal | minus: amount -%}
+  {%- assign progress = amount | at_most: goal -%}
   <div class="delivery-progress" role="status" aria-live="polite">
     {%- if remaining > 0 -%}
       <p>Faltan {{ remaining | money_with_currency | escape }} para el envío gratis.</p>
     {%- else -%}
       <p>Ya alcanzaste el mínimo para el envío gratis.</p>
     {%- endif -%}
-    <progress aria-label="Progreso para el envío gratis" value="{{ progress | escape }}" max="{{ threshold | escape }}"></progress>
+    <progress aria-label="Progreso para el envío gratis" value="{{ progress | escape }}" max="{{ goal | escape }}"></progress>
   </div>
 {%- endif -%}

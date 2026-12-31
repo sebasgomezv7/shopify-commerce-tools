@@ -196,6 +196,6 @@ choice('channels','channel', name => {
   }));
   put('decisionKpi','Contribution · ' + cop(m.contribution) + '. ' +
     (name === 'Search' ? 'Fewer orders than Social, but a positive contribution.' :
-    name === 'Social' ? 'Social sells more orders, but ad spend exceeds gross profit.' :
+    name === 'Social' ? 'Social generates more orders, but ad spend exceeds gross profit.' :
     'Social has more orders but loses COP 400,000 after ads.'));
 });

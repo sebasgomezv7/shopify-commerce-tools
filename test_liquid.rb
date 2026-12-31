@@ -24,6 +24,9 @@ checks = {
   'cap at threshold' => render(template, 28_000_000).include?('value="25000000"'),
   'hide invalid threshold' => render(template, 0, 0).empty?,
   'no cross-currency offer' => render(template, 100, 200, 'USD').empty?,
+  'withhold missing subtotal' => render(template, nil).empty?,
+  'accept a numeric setting' => render(template, 25_000_000, '25000000').include?('Ya alcanzaste'),
+  'invalid setting' => render(template, 25_000_000, 'invalid').empty?,
   'no negative subtotal' => render(template, -1).empty?
 }
 checks.each { |name, ok| raise "Failed #{name}" unless ok }

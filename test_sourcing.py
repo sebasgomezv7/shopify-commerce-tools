@@ -15,6 +15,19 @@ class SourcingTests(unittest.TestCase):
         actual = Path(__file__).with_name('scenarios.js').read_text(encoding='utf-8')
         self.assertEqual(actual, build())
 
+    def test_public_generator_refuses_unknown_supplier_or_sku(self):
+        import tempfile
+        from unittest.mock import patch
+        import build_scenarios
+        sample = Path(__file__).with_name('quotes.csv').read_text(encoding='utf-8')
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(build_scenarios, 'ROOT', Path(tmp)):
+                for original in ['Studio A', 'ALBA-100']:
+                    Path(tmp, 'quotes.csv').write_text(sample.replace(original, 'Outside fixture'),
+                                                       encoding='utf-8')
+                    with self.assertRaisesRegex(ValueError, 'synthetic'):
+                        build_scenarios.build()
+
     def test_example_file(self):
         with Path(__file__).with_name('quotes.csv').open() as stream:
             first, second, third = report(load_quotes(stream))

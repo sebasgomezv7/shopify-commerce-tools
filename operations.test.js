@@ -58,6 +58,16 @@ test('mixed promotions, billing disputes and unrelated messages go to a person',
   }
 });
 
+test('negative customer messages are never treated as fresh sales leads',()=>{
+  for(const text of ['No soy cliente nuevo pero quiero descuento', 'No me llega',
+    'Me estafaron con la promoción', 'Tengo problemas con la oferta de descuento',
+    'No me funciona el cupón de descuento', 'Ya usé el descuento de bienvenida']) {
+    const reply=assistant.draft(text,policy);
+    assert.equal(reply.handoff,true,text);
+    assert.equal(reply.sale,undefined);
+  }
+});
+
 test('fixed evaluation includes an unknown phrase and stays separate from training',()=>{
   const train = new Set(Object.values(assistant.examples).flat());
   for (const [msg] of assistant.checks) assert.ok(!train.has(msg));

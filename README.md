@@ -1,5 +1,7 @@
 # Shopify commerce tools
 
+[![Portfolio checks](https://github.com/sebasgomezv7/shopify-commerce-tools/actions/workflows/checks.yml/badge.svg)](https://github.com/sebasgomezv7/shopify-commerce-tools/actions/workflows/checks.yml)
+
 **[Try all seven demos](https://sebasgomezv7.github.io/shopify-commerce-tools/) · [LinkedIn](https://www.linkedin.com/in/sebasgomezv7/) · [Download the offline version](https://github.com/sebasgomezv7/shopify-commerce-tools/archive/refs/heads/main.zip)**
 
 I’m Sebastián Gómez Velásquez. I run Zenzo Perfumes in Medellín, Colombia. One problem I kept coming back to was how to recommend a cheaper fragrance when the original bottle ships free.
@@ -38,7 +40,7 @@ Edition, volume and packaging are verified input flags. The example groups suppl
 
 ### Put limits on automated replies
 
-The shopping assistant trains a multinomial naive Bayes model on 26 synthetic Spanish messages. A rules layer sends billing complaints and ambiguous requests to human review. A verified eligibility flag is required before the pricing function can offer a discount. Replies use templates.
+The shopping assistant trains a multinomial naive Bayes model on 26 synthetic Spanish messages. A rules layer sends billing complaints, negative messages and ambiguous requests to human review. A verified eligibility flag is required before the pricing function can offer a discount. Replies use templates.
 
 **13 of 14 development examples matched their expected route.** One message about a carrier missing a delivery contained no recognized terms. It went to review. The [demo](https://sebasgomezv7.github.io/shopify-commerce-tools/#assistant) includes that miss. This small, hand-written set checks behavior during development. It cannot estimate performance on customer traffic.
 

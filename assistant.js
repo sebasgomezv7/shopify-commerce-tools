@@ -42,7 +42,15 @@ const ShopAssistant = (() => {
     });
     return message => {
       const known = tokens(message).filter(w => vocab.has(w));
-      if (!known.length) return {intent:'review', evidence:[]};
+      // Negative context may outweigh an otherwise confident match for an offer.
+      const words = tokens(message).join(' ');
+      if (/\b(cobr\w+|cambio|devolver|reembolso|roto|incompleto|reclam\w*|incorrecto|anuncio|estaf\w+|fraude|queja|problemas?|demora\w*)\b/.test(words)
+          || /\bno (?:ha |funciona |me )?(?:llega\w*|recibi\w*|sirve|funcion\w*|aplic\w*)\b/.test(words)) {
+        return {intent:'support', evidence:[...new Set(known)]};
+      }
+      if (!known.length || /\b(?:no soy|ya compre|ya use|no quiero|no tengo|segunda compra)\b/.test(words)) {
+        return {intent:'review', evidence:[...new Set(known)]};
+      }
       const scores = classes.map(c => {
         const logScore = known.reduce((s,w) =>
           s + Math.log(((c.counts.get(w) || 0) + 1) / (c.total + vocab.size)), Math.log(c.count));
@@ -50,15 +58,15 @@ const ShopAssistant = (() => {
       }).sort((a,b) => b.logScore - a.logScore);
       const best = scores[0];
       // Route conflicting or weak evidence to a person, especially billing disputes.
-      const flagged = /\b(cobr\w+|cambio|devolver|reembolso|roto|incompleto|reclamar|incorrecto|anuncio)\b/.test(tokens(message).join(' '));
       const ambiguous = scores.some(s => s.label === 'offer' && s.hits.length)
         && scores.some(s => s.label === 'delivery' && s.hits.length);
-      const intent = flagged ? 'support' : ambiguous ||
+      const intent = ambiguous ||
         best.logScore - scores[1].logScore < Math.log(1.7) ? 'review' : best.label;
       return { intent, evidence:[...new Set(known)] };
     };
   }
   const predict = train(examples);
+  // Fixed development examples, not a generalization or production benchmark.
   const checks = [
     ['¿Manejan descuento de bienvenida?', 'offer'],
     ['¿Tienen algún cupón para mi primer pedido?', 'offer'],
