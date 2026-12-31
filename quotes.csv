@@ -1,0 +1,8 @@
+sku,retail_cop,supplier,cost_cop,edition,volume,packaging
+ALBA-100,260000,Studio A,168000,match,match,sealed
+ALBA-100,260000,Studio B,154000,match,match,sealed
+ALBA-100,260000,Studio C,99000,match,mismatch,sealed
+CEDRO-075,240000,Studio A,117000,unknown,match,sealed
+CEDRO-075,240000,Studio B,112000,match,match,tester
+LAGO-050,210000,Studio A,194000,match,match,sealed
+LAGO-050,210000,Studio C,165000,match,match,unboxed
