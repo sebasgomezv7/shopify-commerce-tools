@@ -1,43 +1,83 @@
 # Shopify commerce tools
 
-**Sebastián Gómez Velásquez · Medellín, Colombia**
+**[Try all seven demos](https://sebasgomezv7.github.io/shopify-commerce-tools/) · [LinkedIn](https://www.linkedin.com/in/sebasgomezv7/) · [Download the offline version](https://github.com/sebasgomezv7/shopify-commerce-tools/archive/refs/heads/main.zip)**
 
-JavaScript · Python · E-commerce operations
+I’m Sebastián Gómez Velásquez. I run Zenzo Perfumes in Medellín, Colombia. One problem I kept coming back to was how to recommend a cheaper fragrance when the original bottle ships free.
 
-I run Zenzo Perfumes, a fragrance store on Shopify. One problem I ran into was that a cheaper bottle could cost more by the time it reached the customer. Shipping changed the answer. That became one of three storefront and purchasing decisions I wanted to make easier to check.
+[![A bottle listed for COP 240,000 comes to COP 255,000 after shipping and exceeds the original budget](storefront-preview.jpg)](https://sebasgomezv7.github.io/shopify-commerce-tools/#cart)
 
-**[Try the interactive demo](https://sebasgomezv7.github.io/shopify-commerce-tools/)** · [View the test cases](storefront.test.js) · [Run a quote comparison](sourcing.py)
+**Try this in 30 seconds.** [Open the cart](https://sebasgomezv7.github.io/shopify-commerce-tools/#cart) and set shipping to COP 10,000. Cielo now fits the budget. Raise the fee by COP 1,000 and the recommendation disappears. The price on the product page never changed.
 
-**[Download for offline use](https://github.com/sebasgomezv7/shopify-commerce-tools/archive/refs/heads/main.zip)** · Unzip the folder and open [index.html](index.html) in a browser. All products and quotes in the demo are fictional. All amounts are in Colombian pesos.
+## Explore the work
 
-## Three things to try
+All data is fictional. Each link opens an interactive example without sign-in or a store connection.
 
-| Try this | What happens | Code |
+| Example | Decision | Implementation |
 | --- | --- | --- |
-| Search for `Ámbar Norte 100ml`, then `Lago 75 ml` | The first query gets a size filter. The second stays intact because the catalog only has Lago in 50 ml. | [Search](search.js) |
-| In Cart, lower shipping from 15,000 to 10,000 | Cielo joins the results when its delivered price drops to the shopper’s 250,000 budget. | [Recommendations](recommendations.js) |
-| In Sourcing, switch the discount from 0% to 10% | The gross margin for LAGO-050 drops from 7.6% to −2.6%. CEDRO-075 still needs a manual check. | [Quote comparison](sourcing.py) |
+| [Cart](https://sebasgomezv7.github.io/shopify-commerce-tools/#cart) | Which fragrances fit the budget after shipping? | [Ranking](recommendations.js) · [Shopify Liquid](delivery-progress.liquid) |
+| [Search](https://sebasgomezv7.github.io/shopify-commerce-tools/#search) | Can a typed size safely become a variant filter? | [Query parser and async checks](search.js) |
+| [Sourcing](https://sebasgomezv7.github.io/shopify-commerce-tools/#sourcing) | Which sealed quote survives a promotion? | [Python comparison](sourcing.py) · [Synthetic quotes](quotes.csv) |
+| [AI assistant](https://sebasgomezv7.github.io/shopify-commerce-tools/#assistant) | Should a draft include a discount or go to support? | [Spanish intent classifier and pricing rules](assistant.js) |
+| [SEO migration](https://sebasgomezv7.github.io/shopify-commerce-tools/#seo) | Which legacy URLs loop, break or take multiple hops? | [Redirect graph](operations.js) |
+| [Content](https://sebasgomezv7.github.io/shopify-commerce-tools/#content) | Which approved clips can fill two slots without duplication? | [Scheduling logic](operations.js) |
+| [Analytics](https://sebasgomezv7.github.io/shopify-commerce-tools/#analytics) | Which sales channel contributes more after product costs and ads? | [Weighted metrics](operations.js) |
 
-## How the decisions work
+## How I made the decisions
 
-**Search.** The parser recognizes a trailing bottle size and builds a Shopify search path with the Spanish option name `tamaño`. A catalog check has to confirm both the filter and a populated result. Kits, unsupported sizes and failed requests keep the original search. If a shopper types again, a slower response cannot overwrite the newer result. The [demo](demo.js) uses a small in-memory catalog in place of a store request.
+### Protect the shopper’s budget
 
-**Cart.** Each cart item sets a budget for a possible replacement. Sold-out products, testers and items already in the basket are skipped. Remaining products must fit both the sticker price and the delivered budget. Fragrance family, shared notes and saved items affect ranking. This estimates a single bottle shipped alone. A full checkout would need the whole basket and the destination.
+The cart excludes unavailable items, testers, duplicates and the current basket. It checks the price before and after delivery, then ranks matches by notes, fragrance family, audience and favorites. This demo compares one bottle at a time. A checkout integration would need the full basket, currency, shipping destination and discounts.
 
-**Sourcing.** The [sample CSV](quotes.csv) records whether each quote matches the expected edition, volume and packaging. These are inputs a buyer verifies. For ALBA-100, the lowest quote is for the wrong size. Excluding it leaves Studio B at 154,000, which beats the next eligible supplier by 14,000. The report also lists rejected quotes and calculates gross margin after a discount. It excludes delivery, transaction fees and taxes.
+Search handles Spanish accents and sizes like `Ámbar Norte100ml`. It keeps the original query for kits and unconfirmed sizes. A late response cannot overwrite a more recent search. The browser uses a [small catalog](demo.js). A Shopify adapter would need to confirm both the selected filter and a populated product grid.
 
-## Run the checks
+### Make a purchasing decision auditable
 
-Use Node.js 20+ and Python 3.9+ from the repository root. Both suites use the standard library.
+For ALBA-100, the COP 99,000 quote is for the wrong size. The cheapest comparable supplier wins by COP 14,000. For LAGO-050, a 10% discount changes gross margin from 7.6% to −2.6%. The Python report keeps rejection reasons and the exact peso difference so that a small loss is still visible after rounding. Freight, fees and taxes are excluded.
+
+Edition, volume and packaging are verified input flags. The example groups suppliers by case-insensitive names. A production feed should have stable supplier IDs.
+
+### Put limits on automated replies
+
+The shopping assistant trains a multinomial naive Bayes model on 26 synthetic Spanish messages. A rules layer sends billing complaints and ambiguous requests to human review. A verified eligibility flag is required before the pricing function can offer a discount. Replies use templates.
+
+**13 of 14 development examples matched their expected route.** One message about a carrier missing a delivery contained no recognized terms. It went to review. The [demo](https://sebasgomezv7.github.io/shopify-commerce-tools/#assistant) includes that miss. This small, hand-written set checks behavior during development. It cannot estimate performance on customer traffic.
+
+### Keep operations reversible
+
+The SEO example checks a map of exact local paths offline. It never crawls a live site. The content planner checks approval, captions, duplicate asset IDs and Bogotá time slots without publishing anything. Analytics aggregates orders, sessions, spend and revenue before calculating ratios. In the sample, Social generates more orders and a negative contribution after ad spend.
+
+## Run locally
+
+Open `index.html` after extracting the ZIP. No build is needed. For development, use Node.js 24 with npm, Python 3.9+ and Ruby with the Liquid gem.
 
 ```sh
-node --test storefront.test.js
+npm ci --ignore-scripts
+npm test
 python3 -m unittest -v
 python3 sourcing.py quotes.csv --discount 10
+gem install liquid -v 5.14.1
+ruby test_liquid.rb
 ```
 
-The last command prints a JSON report. After editing the sample quotes, run `python3 build_scenarios.py` to refresh the three discount scenarios in the browser. A test checks that the saved results agree with Python.
+The [checks workflow](.github/workflows/checks.yml) runs the [storefront tests](storefront.test.js), [operations and model tests](operations.test.js), [interface tests](interface.test.js), [Python tests](test_sourcing.py) and [Liquid rendering checks](test_liquid.rb). The interface tests exercise the offline DOM using jsdom. The budget and pricing suites include 1,736 shipping combinations and 800 discount cases.
+
+### Shopify theme example
+
+Copy [the snippet](delivery-progress.liquid) into a development theme’s snippets directory. For a COP-only offer, pass the threshold in the same currency subunits as the cart subtotal. Use a merchant-controlled threshold and refresh the section after cart changes.
+
+```liquid
+{% render 'delivery-progress',
+  subtotal: cart.total_price,
+  threshold: settings.free_shipping_threshold_subunits,
+  currency: cart.currency.iso_code,
+  offer_currency: 'COP'
+%}
+```
+
+The test harness substitutes a formatting filter for Shopify’s money filter. This is a standalone rendering test. Store-specific shipping configuration, translations and checkout behavior need separate validation.
 
 ## Project background
 
-I defined the storefront behavior, purchasing rules and edge cases through my work on Zenzo. I used AI coding tools for implementation and testing. These standalone versions reproduce the decisions with synthetic data. The production theme, customer records and supplier files stay private.
+I defined the customer problems, store policies and edge cases through my work at Zenzo. I used AI coding tools to implement, test and document these standalone adaptations. This repository contains an independent demonstration of those decisions. It does not include a production theme, customer conversations, commercial supplier files or measured store results.
+
+**Data boundary.** Keep real quotes outside the repository. Both `quotes.csv` and `scenarios.js` are public. Run `python3 build_scenarios.py` only with the included fictional fixture to refresh the browser examples. The CLI accepts a separate local CSV path for offline work.
