@@ -99,3 +99,49 @@ test('SEO, content and performance panels respond to input',async()=>{
   click('[data-channel="All"]');
   assert.match(text('#decisionKpi'),/2,300,000/);
 });
+
+function measurement() {
+  const {window} = new JSDOM(readFileSync('measurement.html', 'utf8'), {runScripts: 'outside-only'});
+  const doc = window.document;
+  window.eval(readFileSync(doc.querySelector('script').getAttribute('src'), 'utf8'));
+  const fields = [...doc.querySelectorAll('#counts input')];
+  const set = (index, value) => {
+    fields[index].value = value;
+    fields[index].dispatchEvent(new window.Event('input', {bubbles: true}));
+  };
+  return {set, doc, text: () => doc.querySelector('#results').textContent};
+}
+
+test('the funnel example uses exact changes and shows how volume can mask a lower rate', () => {
+  const {set, doc, text} = measurement();
+  assert.match(text(), /6\.67% → 10\.00%\+3\.33 pp/);
+  assert.match(text(), /0\.83% → 1\.67%\+0\.83 pp/);
+  set(5, '2');
+  assert.match(text(), /0\.83% → 0\.67%−0\.17 pp/);
+  doc.querySelector('#reset').click();
+  assert.match(text(), /\+0\.83 pp/);
+});
+
+test('invalid session counts clear results and recovery supports direct purchases', () => {
+  const {set, doc, text} = measurement();
+  for (const invalid of ['', '-1', '1.2', '121', '3e2', '1000000000000']) {
+    set(2, invalid);
+    assert.doesNotMatch(text(), /%/);
+    assert.equal(doc.querySelectorAll('[aria-invalid=true]').length, 1);
+  }
+  set(2, '0');
+  assert.match(text(), /0\.00% → 10\.00%/);
+  set(1, '0');
+  assert.match(text(), /at least one session/);
+  set(1, '300');
+  assert.equal(doc.querySelectorAll('[aria-invalid=true]').length, 0);
+});
+
+test('halfway cases round away from zero, and tiny changes never show signed zero', () => {
+  const {set, text} = measurement();
+  ['800', '800', '1', '0', '0', '1'].forEach((value, index) => set(index, value));
+  assert.match(text(), /0\.13% → 0\.00%−0\.13 pp/);
+  assert.match(text(), /0\.00% → 0\.13%\+0\.13 pp/);
+  set(0, '100000');
+  assert.match(text(), /0\.00% → 0\.00%0\.00 pp/);
+});
