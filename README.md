@@ -2,7 +2,7 @@
 
 [![Portfolio checks](https://github.com/sebasgomezv7/shopify-commerce-tools/actions/workflows/checks.yml/badge.svg)](https://github.com/sebasgomezv7/shopify-commerce-tools/actions/workflows/checks.yml)
 
-**[Try all seven demos](https://sebasgomezv7.github.io/shopify-commerce-tools/) · [LinkedIn](https://www.linkedin.com/in/sebasgomezv7/) · [Download the offline version](https://github.com/sebasgomezv7/shopify-commerce-tools/archive/refs/heads/main.zip)**
+**[Run the Shopify API demo](https://sebasgomezv7.github.io/shopify-commerce-tools/storefront.html) · [Try the seven offline demos](https://sebasgomezv7.github.io/shopify-commerce-tools/) · [LinkedIn](https://www.linkedin.com/in/sebasgomezv7/) · [Download the offline version](https://github.com/sebasgomezv7/shopify-commerce-tools/archive/refs/heads/main.zip)**
 
 I’m Sebastián Gómez Velásquez. I run Zenzo Perfumes in Medellín, Colombia. One problem I kept coming back to was how to recommend a cheaper fragrance when the original bottle ships free.
 
@@ -10,9 +10,19 @@ I’m Sebastián Gómez Velásquez. I run Zenzo Perfumes in Medellín, Colombia.
 
 **Try this in 30 seconds.** [Open the cart](https://sebasgomezv7.github.io/shopify-commerce-tools/#cart) and set shipping to COP 10,000. Cielo now fits the budget. Raise the fee by COP 1,000 and the recommendation disappears. The price on the product page never changed.
 
+## Live integration with a development catalog
+
+[Open the price check](https://sebasgomezv7.github.io/shopify-commerce-tools/storefront.html) and choose **Load sample catalog**. The browser sends one fixed, read-only GraphQL query to Shopify’s [mock.shop](https://shopify.dev/docs/storefronts/headless/mock-shop) service. Choose a fragrance to compare available USD sizes. It never sends your selections or connects to Zenzo. The API call is real and the catalog is fictional.
+
+A listing can show the same price for 10 mL and 50 mL. The tool compares prices per milliliter and flags the listing for a merchant to verify. The larger bottle's apparent saving could come from a variant mapping issue.
+
+The [adapter and CLI](storefront.js) reject other currencies, unsupported sizes and unusable prices. They compare whole cents before rounding, label truncated responses and limit the request to 30 products and 12 variants each. The [browser view](shelf-view.js) clears previous prices on a failed refresh. The [contract tests](storefront-api.test.js) use fixtures so an external outage cannot break CI.
+
+To run the live read from a terminal with Node.js 24, use `node storefront.js`. It prints counts without storing the catalog. The [Storefront products query](https://shopify.dev/docs/api/storefront/2026-10/queries/products) was checked against the 2026-10 schema.
+
 ## Explore the work
 
-All data is fictional. Each link opens an interactive example without sign-in or a store connection.
+These seven examples run on synthetic data without sign-in or a store connection. The separate API demonstration only makes a network request after a click.
 
 | Example | Decision | Implementation |
 | --- | --- | --- |
