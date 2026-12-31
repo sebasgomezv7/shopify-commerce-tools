@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102a3a">
+<meta name="description" content="Run an anonymous Shopify Storefront API request and compare fragrance sizes by price per milliliter in a development catalog.">
+<title>Fragrance price check · Sebastián Gómez Velásquez</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.lab{grid-template-columns:38% 62%;min-height:455px}
+.lab h2{font-size:clamp(30px,3.1vw,43px)}
+.lab article{padding:clamp(20px,3.2vw,40px)}
+#load{background:var(--lime);border-color:var(--lime);color:var(--ink);margin:23px 0 11px;padding:13px 20px;font-size:15px}
+#load:disabled{cursor:progress;opacity:.72}
+#load:focus-visible{outline-color:white}
+.lab aside small{color:#c1d2d9;max-width:36ch}
+#state{font-size:14px;margin-bottom:17px}
+#state[role=alert]{background:#ffe2d8;color:#813021;padding:13px;border-radius:8px}
+#preview{background:var(--shade);border-radius:16px;text-align:center;padding:18px 22px 24px}
+#preview .bottles{max-width:255px;margin:0 auto 20px;border-color:#98aca6}
+#preview p{font-size:14px;max-width:38ch;margin:7px auto}
+#choose{width:100%;font:inherit;background:white;padding:11px;margin:6px 0 15px;border:1px solid #8fa59d;border-radius:8px;color:var(--ink)}
+#choose:focus-visible{outline:3px solid #2675a3;outline-offset:2px}
+#comparison .row{gap:9px}
+#comparison .row b{font-size:16px}
+#comparison strong{font-size:16px;font-variant-numeric:tabular-nums}
+#comparison .row p{font-size:14px}
+#warning{padding-left:12px;border-left:3px solid #bb612d;color:#723715;font-size:14px}
+#inspector{margin-top:18px;padding:11px 18px;border:1px solid var(--line);background:white;border-radius:12px}
+#inspector p{font-size:14px;margin-top:10px}
+@media(max-width:760px){.lab .source{padding-top:12px}#load{margin-top:15px}#preview .bottles{display:none}#preview{padding:16px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="identity"><span aria-hidden="true" class="logo">SG</span>
+<div><strong>Sebastián Gómez Velásquez</strong><span>Shopify · Storefront API</span></div></div>
+<div class="links"><a href="index.html">All demos</a><a href="https://github.com/sebasgomezv7/shopify-commerce-tools/blob/main/storefront.js">Code ↗</a></div>
+</header>
+<div class="intro">
+<div><span class="label">Development catalog &nbsp; / &nbsp; Read only</span><h1>Fragrance price check</h1></div>
+<p>Two different sizes can have the same price. Check the cost per milliliter and flag listings a merchant should review.</p>
+</div>
+<section class="lab" aria-labelledby="title">
+<aside>
+<span class="label">Storefront GraphQL · USD</span>
+<h2 id="title">What does each milliliter cost?</h2>
+<p>Fetch a fictional perfume catalog from Shopify’s mock.shop. Only available bottles with a size in mL and a valid USD price qualify.</p>
+<button type="button" id="load">Load sample catalog →</button>
+<small>One public request. No sign-in, personal store data or checkout.</small>
+<div class="source"><a href="https://shopify.dev/docs/storefronts/headless/mock-shop">Shopify documentation ↗</a></div>
+</aside>
+<article>
+<p id="state" role="status" aria-live="polite">Ready to connect · No catalog loaded</p>
+<div id="preview">
+<div class="bottles" aria-hidden="true"><i>10</i><i>50</i><i>mL</i></div>
+<h3>Start with a real API request</h3>
+<p>Load the catalog to compare bottle sizes. The results come from the response and will change if the sample catalog changes.</p>
+</div>
+<div id="results" hidden>
+<label for="choose">Choose a fragrance</label>
+<select id="choose"></select>
+<div aria-live="polite">
+<div id="comparison"></div>
+<div id="verdict" class="focus"></div>
+<p id="warning" hidden></p>
+</div>
+</div>
+</article>
+</section>
+<details id="inspector"><summary>Inspect the GraphQL query and response counts</summary>
+<p>POST to <a href="https://cosmic-perfumes-muse.mock.shop/llms.txt">cosmic-perfumes-muse.mock.shop/api</a>. The sample covers the first 30 products and up to 12 variants per product. The page flags truncated responses. Changing fragrances uses the loaded response.</p>
+<code id="statement"></code><code id="metrics">Run the query to see counts.</code>
+</details>
+<footer><span>Sample prices in USD · Taxes and shipping excluded</span><a href="index.html#search">Explore local size search →</a></footer>
+</main>
+<script src="storefront.js"></script>
+<script src="shelf-view.js"></script>
+</body>
+</html>
