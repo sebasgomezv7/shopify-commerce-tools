@@ -1,0 +1,19 @@
+{% comment %}
+  Pass integer values in the same Shopify currency subunits.
+  In a cart drawer render 'delivery-progress' with
+  subtotal: cart.total_price, threshold: settings.free_shipping_threshold_subunits,
+  currency: cart.currency.iso_code, offer_currency: 'COP'.
+  Re-render the section after cart mutations. Checkout is authoritative.
+{% endcomment %}
+{%- if currency != blank and currency == offer_currency and threshold > 0 and subtotal >= 0 -%}
+  {%- assign remaining = threshold | minus: subtotal -%}
+  {%- assign progress = subtotal | at_most: threshold -%}
+  <div class="delivery-progress" role="status" aria-live="polite">
+    {%- if remaining > 0 -%}
+      <p>Faltan {{ remaining | money_with_currency | escape }} para el envío gratis.</p>
+    {%- else -%}
+      <p>Ya alcanzaste el mínimo para el envío gratis.</p>
+    {%- endif -%}
+    <progress aria-label="Progreso para el envío gratis" value="{{ progress | escape }}" max="{{ threshold | escape }}"></progress>
+  </div>
+{%- endif -%}
