@@ -1,0 +1,12 @@
+{
+  "name": "shopify-commerce-tools",
+  "private": true,
+  "version": "2.0.0",
+  "description": "Independent storefront and purchasing examples from a fragrance store",
+  "scripts": {
+    "test": "node --test storefront.test.js operations.test.js interface.test.js",
+    "test:core": "node --test storefront.test.js operations.test.js"
+  },
+  "engines": { "node": ">=22" },
+  "devDependencies": { "jsdom": "27.4.0" }
+}
