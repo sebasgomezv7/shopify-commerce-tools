@@ -20,6 +20,27 @@ The [adapter and CLI](storefront.js) reject other currencies, unsupported sizes 
 
 To run the live read from a terminal with Node.js 24, use `node storefront.js`. It prints counts without storing the catalog. The [Storefront products query](https://shopify.dev/docs/api/storefront/2026-10/queries/products) was checked against the 2026-10 schema.
 
+## Measuring the storefront
+
+[Try the interactive comparison](https://sebasgomezv7.github.io/shopify-commerce-tools/measurement.html). Change purchases in period B from 5 to 2. More sessions end in a purchase, yet the conversion rate drops from 0.83% to 0.67%. The change is −0.17 percentage points because the calculator subtracts the rates before rounding. All example counts are fictional.
+
+[The Python script](funnel.py) reads a single ShopifyQL aggregate row with a previous-period comparison. Compare equal date windows using the same time zone and traffic filters. It reports the share of sessions with each event independently. A purchase can bypass the cart. Run this example from the repository root.
+
+```sh
+python3 funnel.py <<'JSON'
+{
+  "sessions": 300,
+  "sessions_with_cart_additions": 30,
+  "sessions_that_completed_checkout": 5,
+  "comparison_sessions__previous_period": 120,
+  "comparison_sessions_with_cart_additions__previous_period": 8,
+  "comparison_sessions_that_completed_checkout__previous_period": 1
+}
+JSON
+```
+
+The [browser calculator](measurement.js) works offline and uses integer fractions. The [Python tests](test_funnel.py) check the same example using decimal arithmetic. Both reject missing, impossible or zero-denominator inputs. Keep exports outside the repository and feed only aggregate counts to the script.
+
 ## Explore the work
 
 These seven examples run on synthetic data without sign-in or a store connection. The separate API demonstration only makes a network request after a click.

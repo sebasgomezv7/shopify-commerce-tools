@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Compare add-to-cart and purchase rates across two periods using a fictional Shopify example. Change the session counts and watch the conclusion change.">
+<title>From cart to purchase · Sebastián Gómez Velásquez</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.intro h1{font-size:clamp(33px,4.2vw,56px)}
+aside h2{font-size:clamp(30px,3.3vw,43px)}
+aside p+p{margin-top:18px}
+.grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;align-items:center;gap:9px 12px;margin:18px 0;font-size:14px}
+.grid strong{text-align:right;font-variant-numeric:tabular-nums}
+.grid span{font-weight:550}
+.grid input{min-width:0;width:100%;padding:9px 11px;background:#fcfcf9;border:1px solid #93a59f;border-radius:8px;text-align:right;font-size:16px;font-variant-numeric:tabular-nums}
+.grid input[aria-invalid=true]{border-color:var(--clay);background:#fff3eb}
+.change{font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:space-between}
+.change span{font-weight:600;color:var(--mint)}
+.change+.change{margin-top:13px;padding-top:13px;border-top:1px solid #c3d1cc}
+#results{font-size:14px}
+#results .change b{font-size:16px}
+@media(max-width:520px){.grid{gap:8px;font-size:13px}.grid input{padding:9px 7px}.change{gap:3px}.change span{flex-basis:100%}}
+</style>
+<script src="measurement.js" defer></script>
+</head>
+<body>
+<main>
+<header>
+<div class="identity"><span aria-hidden="true" class="logo">SG</span>
+<div><strong>Sebastián Gómez Velásquez</strong><span>Medellín, Colombia</span></div></div>
+<div class="links"><a href="index.html">← Demos</a><a href="https://github.com/sebasgomezv7/shopify-commerce-tools/blob/main/funnel.py">Python ↗</a></div>
+</header>
+<div class="intro">
+<div><span class="label">Store analytics &nbsp; / &nbsp; Measurement</span><h1>From cart to purchase</h1></div>
+<p>Compare the share of sessions with a cart addition and the share with a completed checkout. Each rate uses all sessions in its own period.</p>
+</div>
+<section aria-label="Interactive comparison">
+<aside>
+<span class="label">Try it &nbsp; / &nbsp; Fictional store</span>
+<h2>What if the store gets more purchases but converts less often?</h2>
+<p>Change purchases in period B from 5 to 2. The store still has twice as many sessions with a purchase as in A, but traffic grew even faster.</p>
+<p>Before recommending a change to checkout, I’d compare traffic sources and devices. A new campaign can change who visits the store.</p>
+<div class="source"><a href="index.html#cart">Try the cart ↗</a><a href="https://github.com/sebasgomezv7/shopify-commerce-tools/blob/main/test_funnel.py">See test cases ↗</a></div>
+</aside>
+<article>
+<div class="line"><h3>Session counts</h3><button id="reset" type="button">Reset example</button></div>
+<div class="grid" id="counts">
+<div></div><strong>Period A</strong><strong>Period B</strong>
+<span>All sessions</span>
+<input type="text" inputmode="numeric" aria-label="All sessions in A" value="120">
+<input type="text" inputmode="numeric" aria-label="All sessions in B" value="300">
+<span>Added to cart</span>
+<input type="text" inputmode="numeric" aria-label="Sessions with a cart addition in A" value="8">
+<input type="text" inputmode="numeric" aria-label="Sessions with a cart addition in B" value="30">
+<span>Purchased</span>
+<input type="text" inputmode="numeric" aria-label="Sessions with a purchase in A" value="1">
+<input type="text" inputmode="numeric" aria-label="Sessions with a purchase in B" value="5">
+</div>
+<p class="small">Count a session once per row. A shopper can skip the cart and buy directly.</p>
+<div id="results" role="status" class="focus" aria-atomic="true"></div>
+<noscript>Enable JavaScript to calculate rates or use the Python script.</noscript>
+<p class="small">Changes are in percentage points (pp). I subtract the exact rates before rounding. The difference between the displayed rates can be off by 0.01 pp.</p>
+</article>
+</section>
+<footer><span>Fictional inputs · Calculations stay in this tab</span><a href="storefront.html">Check a Shopify test catalog ↗</a></footer>
+</main>
+</body>
+</html>
