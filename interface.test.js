@@ -145,3 +145,36 @@ test('halfway cases round away from zero, and tiny changes never show signed zer
   set(0, '100000');
   assert.match(text(), /0\.00% → 0\.00%0\.00 pp/);
 });
+
+test('restock lab covers retries, consent and a second variant in the browser', () => {
+  const home = new JSDOM(readFileSync('index.html','utf8'));
+  assert.ok(home.window.document.querySelector('a[href="restock-lab.html"]'));
+  const {window} = new JSDOM(readFileSync('restock-lab.html','utf8'), {runScripts:'outside-only'});
+  const doc = window.document;
+  const el = id => doc.getElementById(id);
+  window.eval(doc.querySelector('script').textContent);
+  assert.equal(el('score').textContent, '15/15 checks passed');
+  function send(expected, total) {
+    doc.querySelector('button[type=submit]').click();
+    assert.equal(el('status').textContent, expected);
+    assert.equal(el('count').textContent, String(total));
+  }
+  send('Queued', 1);
+  send('Duplicate event', 1);
+  el('event').value = 'E02';
+  el('seq').value = '2';
+  send('Already queued', 1);
+  el('reset').click();
+  assert.equal(el('log').children.length, 0);
+  el('opt').checked = false;
+  send('No permission', 0);
+  el('reset').click();
+  el('sku').value = 'BLUE-L';
+  send('Another variant', 0);
+  el('sku').value = 'BLUE-S';
+  el('event').value = '<b>literal</b>';
+  send('Queued', 1);
+  assert.equal(el('log').querySelector('b'), null);
+  window.close();
+  home.window.close();
+});

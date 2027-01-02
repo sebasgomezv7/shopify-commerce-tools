@@ -2,7 +2,7 @@
 
 [![Portfolio checks](https://github.com/sebasgomezv7/shopify-commerce-tools/actions/workflows/checks.yml/badge.svg)](https://github.com/sebasgomezv7/shopify-commerce-tools/actions/workflows/checks.yml)
 
-**[Run the Shopify API demo](https://sebasgomezv7.github.io/shopify-commerce-tools/storefront.html) · [Try the seven offline demos](https://sebasgomezv7.github.io/shopify-commerce-tools/) · [LinkedIn](https://www.linkedin.com/in/sebasgomezv7/) · [Download the offline version](https://github.com/sebasgomezv7/shopify-commerce-tools/archive/refs/heads/main.zip)**
+**[Run the Shopify API demo](https://sebasgomezv7.github.io/shopify-commerce-tools/storefront.html) · [Test restock alerts](https://sebasgomezv7.github.io/shopify-commerce-tools/restock-lab.html) · [Try the seven offline demos](https://sebasgomezv7.github.io/shopify-commerce-tools/) · [LinkedIn](https://www.linkedin.com/in/sebasgomezv7/) · [Download the offline version](https://github.com/sebasgomezv7/shopify-commerce-tools/archive/refs/heads/main.zip)**
 
 I’m Sebastián Gómez Velásquez. I run Zenzo Perfumes in Medellín, Colombia. One problem I kept coming back to was how to recommend a cheaper fragrance when the original bottle ships free.
 
@@ -19,6 +19,14 @@ A listing can show the same price for 10 mL and 50 mL. The tool compares prices 
 The [adapter and CLI](storefront.js) reject other currencies, unsupported sizes and unusable prices. They compare whole cents before rounding, label truncated responses and limit the request to 30 products and 12 variants each. The [browser view](shelf-view.js) clears previous prices on a failed refresh. The [contract tests](storefront-api.test.js) use fixtures so an external outage cannot break CI.
 
 To run the live read from a terminal with Node.js 24, use `node storefront.js`. It prints counts without storing the catalog. The [Storefront products query](https://shopify.dev/docs/api/storefront/2026-10/queries/products) was checked against the 2026-10 schema.
+
+## One request, one stock alert
+
+[Open the offline lab](https://sebasgomezv7.github.io/shopify-commerce-tools/restock-lab.html). Process the first update twice. Next, change the event ID to E02 and its sequence to 2. The same request has already been fulfilled even though the event is new. Reset to test the other variant or a shopper who has opted out.
+
+The [single-file demo](restock-lab.html) runs 15 checks and keeps its queue in memory. Nothing is sent. A real worker would verify inventory and permission again before delivery, store each alert with a unique key for the request and variant, and track retries separately from delivery.
+
+The SQL section below the simulator counts unique buyers among everyone assigned to a group. Run `python3 -m unittest test_buyers` to exercise that exact query in SQLite. The fictional data includes a duplicate, a repeat buyer and an unassigned shopper.
 
 ## Measuring the storefront
 
