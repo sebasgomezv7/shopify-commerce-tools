@@ -164,11 +164,11 @@ test('restock lab covers retries, consent and a second variant in the browser', 
   el('event').value = 'E02';
   el('seq').value = '2';
   send('Already queued', 1);
-  el('reset').click();
+  doc.querySelector('button[type=reset]').click();
   assert.equal(el('log').children.length, 0);
   el('opt').checked = false;
   send('No permission', 0);
-  el('reset').click();
+  doc.querySelector('button[type=reset]').click();
   el('sku').value = 'BLUE-L';
   send('Another variant', 0);
   el('sku').value = 'BLUE-S';
@@ -177,4 +177,41 @@ test('restock lab covers retries, consent and a second variant in the browser', 
   assert.equal(el('log').querySelector('b'), null);
   window.close();
   home.window.close();
+});
+
+test('native reset restores the stock form, queue and event history together', () => {
+  const {window} = new JSDOM(readFileSync('restock-lab.html', 'utf8'), {runScripts: 'outside-only'});
+  const doc = window.document;
+  const el = id => doc.getElementById(id);
+  const form = el('controls');
+  // Browsers expose controls by name or ID on their form. A control called
+  // "reset" hides the form method in Chrome even when a DOM emulator allows it.
+  assert.equal(form.elements.namedItem('reset'), null);
+  const reset = form.querySelector('button[type=reset]');
+  assert.ok(reset);
+  window.eval(doc.querySelector('script').textContent);
+  const process = () => form.querySelector('button[type=submit]').click();
+  process();
+  assert.equal(el('count').textContent, '1');
+  el('event').value = 'E02';
+  el('seq').value = '2';
+  el('before').value = '3';
+  el('after').value = '5';
+  el('sku').value = 'BLUE-L';
+  el('opt').checked = false;
+  reset.click();
+  assert.deepEqual(['event','seq','before','after','sku'].map(id => el(id).value),
+    ['E01', '1', '0', '3', 'BLUE-S']);
+  assert.equal(el('opt').checked, true);
+  assert.equal(el('log').children.length, 0);
+  assert.equal(el('count').textContent, '0');
+  assert.equal(el('status').textContent, 'Ready');
+  process();
+  assert.equal(el('status').textContent, 'Queued');
+  assert.equal(el('count').textContent, '1');
+  form.reset();
+  assert.equal(el('status').textContent, 'Ready');
+  assert.equal(el('count').textContent, '0');
+  assert.equal(el('log').children.length, 0);
+  window.close();
 });

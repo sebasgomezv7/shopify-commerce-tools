@@ -20,7 +20,8 @@ aside,form,details{background:white;border:1px solid #c2d1ca;border-radius:16px;
 label{display:block;font-size:14px;font-weight:600}
 input,select,button{font:inherit;padding:10px;border:1px solid #59948b;border-radius:8px;background:#fff;color:#13393a}
 .fields input,select{width:100%;margin-top:4px;min-width:0}
-label{min-width:0}.permit{margin:16px 0}
+label{min-width:0}.permit{display:flex;align-items:center;gap:8px;margin:16px 0;cursor:pointer}
+.permit input{width:18px;height:18px;margin:0;accent-color:#00695a}
 button,summary{cursor:pointer;font-weight:650}button[type=submit]{background:#00695a;color:white}
 button:hover{box-shadow:0 0 0 2px #88dbc7}
 aside{background:#0d3539;color:#fff;min-width:0}
@@ -46,7 +47,7 @@ when a webhook arrives twice. Everything stays in this tab. No messages are sent
 <label>Variant<select id="sku"><option>BLUE-S</option><option>BLUE-L</option></select></label>
 </div>
 <label class="permit"><input type="checkbox" id="opt" checked> Permission for this stock alert</label>
-<button type="submit">Process update</button> <button type="button" id="reset">Reset</button>
+<button type="submit">Process update</button> <button type="reset">Reset</button>
 </form>
 <aside><h2>02 &nbsp; Request R01 &nbsp; / &nbsp; BLUE-S</h2>
 <div aria-live="polite"><small>ALERTS QUEUED</small><div id="count">0</div>
@@ -55,7 +56,7 @@ when a webhook arrives twice. Everything stays in this tab. No messages are sent
 </section>
 <h2>Try a second delivery</h2>
 <p>Process the default update twice. Now change the ID to E02 and the sequence to 2.
-The event is new, but request R01 is already fulfilled. Reset to try a different variant or turn off permission before processing.</p>
+Request R01 already has an alert in the queue. Click Reset to start over, then try a different variant or turn off permission before processing.</p>
 <details><summary id="score">Check results</summary><ul id="checks"></ul></details>
 <details><summary>What production would need</summary>
 <p>This exercise assumes monotonic revision numbers per variant, a reliable previous quantity and one request ID per opt-in.
@@ -161,10 +162,9 @@ function submit(e) {
   byId("log").prepend(entry);
 }
 byId("controls").addEventListener("submit",submit);
-byId("reset").addEventListener("click",() => {
+byId("controls").addEventListener("reset",() => {
   ledger = createLedger();
   byId("log").replaceChildren();
-  byId("controls").reset();
   byId("status").textContent = "Ready";
   byId("count").textContent = "0";
 });
