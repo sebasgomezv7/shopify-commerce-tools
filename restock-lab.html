@@ -1,0 +1,173 @@
+<!doctype html>
+<!-- Save as restock-lab.html, then open in a browser. All data is synthetic. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Restock lab | Sebastián Gómez Velásquez</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ee;color:#102f33;font:16px/1.5 system-ui,sans-serif}
+main{max-width:960px;padding:28px 5% 56px;margin:auto}
+header,footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header{border-bottom:1px solid #9caea9;padding-bottom:16px}
+b,summary,a{color:#00695a}header b,small{font:bold 12px/1.6 system-ui;letter-spacing:1.3px}
+h1{font:normal clamp(38px,6vw,64px)/1.02 Georgia,serif;margin:35px 0 10px;letter-spacing:-1.5px}
+h2{font-size:19px;margin:0 0 14px}p{max-width:70ch;margin:8px 0 20px}
+aside,form,details{background:white;border:1px solid #c2d1ca;border-radius:16px;padding:22px}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;margin:26px 0}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fields label:last-child{grid-column:1/-1}
+label{display:block;font-size:14px;font-weight:600}
+input,select,button{font:inherit;padding:10px;border:1px solid #59948b;border-radius:8px;background:#fff;color:#13393a}
+.fields input,select{width:100%;margin-top:4px;min-width:0}
+label{min-width:0}.permit{margin:16px 0}
+button,summary{cursor:pointer;font-weight:650}button[type=submit]{background:#00695a;color:white}
+button:hover{box-shadow:0 0 0 2px #88dbc7}
+aside{background:#0d3539;color:#fff;min-width:0}
+aside small{color:#aaecc8}#count{font:58px Georgia}#status{font-size:20px;color:#b6f1d1}
+ol,ul{padding-left:20px;max-height:225px;overflow:auto;font-size:14px;overflow-wrap:anywhere}
+li{padding:5px 0}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #bb6200;outline-offset:3px}details{margin:12px 0}pre{background:#eef6ef;padding:15px;overflow:auto;font-size:13px}
+footer{padding-top:22px;font-size:14px}a{font-weight:650}
+@media(max-width:670px){.grid{grid-template-columns:1fr}aside,form,details{padding:16px}}
+</style></head>
+<body><main>
+<header><b><a href="index.html">← COMMERCE TOOLS</a> &nbsp; / &nbsp; STOCK</b><small>SEBASTIÁN GÓMEZ VELÁSQUEZ</small></header>
+<h1>One request, one alert.</h1>
+<p>A shopper wants the small blue variant. Replay a stock update and see what happens
+when a webhook arrives twice. Everything stays in this tab. No messages are sent.</p>
+<section class="grid">
+<form id="controls">
+<h2>01 &nbsp; Inventory update</h2>
+<div class="fields">
+<label>Event ID<input required id="event" value="E01" maxlength="30"></label>
+<label>Sequence<input type="number" id="seq" min="1" value="1" required></label>
+<label>Before<input type="number" id="before" min="0" value="0" required></label>
+<label>After<input type="number" id="after" min="0" value="3" required></label>
+<label>Variant<select id="sku"><option>BLUE-S</option><option>BLUE-L</option></select></label>
+</div>
+<label class="permit"><input type="checkbox" id="opt" checked> Permission for this stock alert</label>
+<button type="submit">Process update</button> <button type="button" id="reset">Reset</button>
+</form>
+<aside><h2>02 &nbsp; Request R01 &nbsp; / &nbsp; BLUE-S</h2>
+<div aria-live="polite"><small>ALERTS QUEUED</small><div id="count">0</div>
+<strong id="status">Ready</strong></div>
+<ol aria-label="Recent decisions, latest first" id="log"></ol></aside>
+</section>
+<h2>Try a second delivery</h2>
+<p>Process the default update twice. Now change the ID to E02 and the sequence to 2.
+The event is new, but request R01 is already fulfilled. Reset to try a different variant or turn off permission before processing.</p>
+<details><summary id="score">Check results</summary><ul id="checks"></ul></details>
+<details><summary>What production would need</summary>
+<p>This exercise assumes monotonic revision numbers per variant, a reliable previous quantity and one request ID per opt-in.
+It models a queue in memory. A reload clears it. A real service should reconcile current inventory, authenticate events,
+check permission again before delivery and atomically persist the alert with a unique request and variant key.
+Track delivery outcomes separately so a failed attempt can retry safely.</p></details>
+<details><summary>SQL exercise &nbsp; / &nbsp; Did shoppers buy?</summary>
+<p>Run this independent example in SQLite. Count buyers once even if an event is duplicated or a shopper orders twice.
+Keep all assigned shoppers in the denominator. Here all purchases are assumed to be inside the test window.</p>
+<pre tabindex="0">-- SQLite. One row per customer in assigned. A retry is not a second buyer.
+WITH assigned(shopper, arm) AS (
+  VALUES (1,'A'),(2,'A'),(3,'A'),(4,'B'),(5,'B'),(6,'B')
+), events(shopper, kind, order_id) AS (
+  VALUES (1,'purchase','a'),(1,'purchase','a'),(2,'view',NULL),
+         (4,'purchase','b'),(4,'purchase','c'),(5,'purchase','d'),
+         (9,'purchase','e')
+), buyers AS (
+  SELECT DISTINCT shopper FROM events
+  WHERE kind = 'purchase' AND order_id IS NOT NULL
+)
+SELECT a.arm, COUNT(*) AS assigned_count, COUNT(b.shopper) AS buyers,
+       ROUND(100.0 * COUNT(b.shopper)/COUNT(*), 2) AS conversion_pct
+FROM assigned a LEFT JOIN buyers b ON a.shopper = b.shopper
+GROUP BY a.arm ORDER BY a.arm;</pre>
+<p>Expected result &nbsp; A has 1 buyer out of 3 (33.33%). B has 2 out of 3 (66.67%).
+Shopper 9 is outside the experiment. This tiny sample tests the query logic only.</p></details>
+<footer><span>Fictional records &nbsp; / &nbsp; AI-assisted development</span>
+<a href="https://github.com/sebasgomezv7/shopify-commerce-tools">View the main repository ↗</a></footer>
+</main>
+<script>
+"use strict";
+// Training fixture. Each subscription represents a single request for an alert.
+function createLedger() {
+  return { seen: new Set(), sent: new Set(), latest: new Map(), outbox: [] };
+}
+function decide(db, sub, e) {
+  const valid = v => typeof v === "string" && v.trim().length > 0;
+  if (!sub || !e || ![sub.id, sub.sku, e.id, e.sku].every(valid) ||
+      ![e.seq, e.before, e.after].every(Number.isSafeInteger) ||
+      e.seq < 1 || e.before < 0 || e.after < 0) return "Invalid input";
+  if (e.sku !== sub.sku) return "Another variant";
+  const key = JSON.stringify([sub.id, e.sku]);
+  const eventKey = JSON.stringify([key, e.id]);
+  if (db.seen.has(eventKey)) return "Duplicate event";
+  if (e.seq <= (db.latest.get(key) || 0)) return "Stale event";
+  db.seen.add(eventKey);
+  db.latest.set(key, e.seq);
+  if (sub.optIn !== true) return "No permission";
+  if (e.after === 0) return "Out of stock";
+  if (e.before !== 0) return "Already available";
+  if (db.sent.has(key)) return "Already queued";
+  db.sent.add(key);
+  db.outbox.push({ request: sub.id, sku: sub.sku, event: e.id });
+  return "Queued";
+}
+function checks() {
+  const d = createLedger(), results = [];
+  const s = { id: "r1", sku: "BLUE-S", optIn: true };
+  const e = { id: "a", sku: "BLUE-S", seq: 1, before: 0, after: 4 };
+  function check(name, actual, expected) {
+    results.push({ name, ok: actual === expected, actual, expected });
+  }
+  check("Different size", decide(d,s,{...e,sku:"BLUE-L"}), "Another variant");
+  check("Bad count", decide(d,s,{...e,after:-1}), "Invalid input");
+  check("Fraction", decide(d,s,{...e,after:0.3}), "Invalid input");
+  check("No event ID", decide(d,s,{...e,id:" "}), "Invalid input");
+  check("First restock", decide(d,s,e), "Queued");
+  check("Retry", decide(d,s,e), "Duplicate event");
+  check("Stock rises again", decide(d,s,{...e,seq:2,id:"b",before:2}),
+        "Already available");
+  check("Sold out", decide(d,s,{...e,seq:4,id:"c",after:0}), "Out of stock");
+  check("Delayed delivery", decide(d,s,{...e,seq:3,id:"d"}), "Stale event");
+  check("Second restock", decide(d,s,{...e,seq:5,id:"f"}), "Already queued");
+  check("Single alert", d.outbox.length, 1);
+  check("Second request", decide(d,{...s,id:"r2"},e), "Queued");
+  check("Opted out", decide(d,{...s,id:"r3",optIn:false},e), "No permission");
+  check("Unclear consent", decide(d,{...s,id:"r4",optIn:"false"},e),
+        "No permission");
+  check("No extra alerts", d.outbox.length, 2);
+  return results;
+}
+const byId = id => document.getElementById(id);
+let ledger = createLedger();
+const tests = checks();
+byId("score").textContent = tests.filter(t => t.ok).length + "/" + tests.length + " checks passed";
+for (const t of tests) {
+  const row = document.createElement("li");
+  row.textContent = (t.ok ? "Pass" : "FAIL") + " / " + t.name + " — " + t.actual;
+  byId("checks").append(row);
+}
+function submit(e) {
+  e.preventDefault();
+  const number = id => byId(id).value.trim() ? Number(byId(id).value) : NaN;
+  const event = { id: byId("event").value.trim(), sku: byId("sku").value,
+    seq: number("seq"), before: number("before"), after: number("after") };
+  const request = { id: "R01", sku: "BLUE-S", optIn: byId("opt").checked };
+  const result = decide(ledger, request, event);
+  byId("status").textContent = result;
+  byId("count").textContent = String(ledger.outbox.length);
+  const entry = document.createElement("li");
+  entry.textContent = [event.id || "Missing ID", event.sku,
+    event.before + " → " + event.after, result].join("   /   ");
+  byId("log").prepend(entry);
+}
+byId("controls").addEventListener("submit",submit);
+byId("reset").addEventListener("click",() => {
+  ledger = createLedger();
+  byId("log").replaceChildren();
+  byId("controls").reset();
+  byId("status").textContent = "Ready";
+  byId("count").textContent = "0";
+});
+</script>
+</body>
+</html>
